@@ -31,9 +31,11 @@ VOID fb_stripe(UINT32 row, UINT32 colour)
 }
 #endif
 static VOID   *g_jump_stack;
+#if defined(PD_ARCH_X86)
 static UINT64  g_copy_src;
 static UINT64  g_copy_dst;
 static UINT64  g_copy_bytes;
+#endif
 
 static BOOLEAN boot_args_has_rd(const CHAR8 *args) {
   if (!args)
@@ -90,6 +92,8 @@ static VOID boot_keys_apply(AppContext *ctx, CONST CHAR8 **cmdline, BOOLEAN *own
   log_info(L"boot keys: using \"%a\"\r\n", copy);
 }
 
+// unused while its call below is disabled
+__attribute__((unused))
 static EFI_STATUS append_ramdisk_boot_arg(
     AppContext *ctx, const CHAR8 **cmdline, BOOLEAN *owned) {
   const CHAR8 suffix[] = " ";
