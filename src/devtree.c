@@ -1896,6 +1896,8 @@ EFI_STATUS dt_build(
 #endif
     if (g_board.uart_kind == FDT_UART_PL011) {
       dt_prop_str(ctx, uart0, "compatible", "arm,pl011");
+    } else if (g_board.uart_kind == FDT_UART_GENI) {
+      dt_prop_str(ctx, uart0, "compatible", "qcom,geni-debug-uart");
     } else {
       dt_prop_str(ctx, uart0, "compatible", "snps,dw-apb-uart");
       dt_prop_u32(ctx, uart0, "reg-shift", g_board.uart_shift);

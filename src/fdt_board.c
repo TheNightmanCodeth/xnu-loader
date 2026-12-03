@@ -171,6 +171,7 @@ static CONST struct {
   { "ns16550",                  FDT_UART_16550, 0, 1, FALSE },
   { "qcom,msm-uartdm-v1.4",     FDT_UART_MSM,   0, 4, FALSE },
   { "qcom,msm-uartdm",          FDT_UART_MSM,   0, 4, FALSE },
+  { "qcom,geni-debug-uart",     FDT_UART_GENI,  0, 4, FALSE },
 };
 
 static CONST CHAR8 *gic3_compat[] = { "arm,gic-v3" };

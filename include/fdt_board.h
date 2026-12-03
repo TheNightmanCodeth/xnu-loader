@@ -9,6 +9,7 @@ typedef enum {
   FDT_UART_PL011,
   FDT_UART_16550,
   FDT_UART_MSM,     // qualcomm uartdm (msm8916 and friends), tx only
+  FDT_UART_GENI,    // qualcomm GENI serial engine, tx only
 } FdtUartKind;
 
 typedef struct {

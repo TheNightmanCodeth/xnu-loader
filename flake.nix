@@ -53,6 +53,11 @@
         platform = "generic";
         markUart = "0x02500000";
       };
+      kernel-arm64-qcm2290 = pkgs.pkgsCross.aarch64-multiplatform.callPackage ./kernel/arm64.nix {
+        platform = "generic";
+        kernel4k = true;
+        noFdtImport = true;
+      };
       # msm8916 boards booted by lk2nd (the uz801 4g stick): no reachable uart, so the console is
       # a ram log at 0x9c000000 read back after the apss watchdog or a psci reset
       kernel-arm64-msm8916 = pkgs.pkgsCross.aarch64-multiplatform.callPackage ./kernel/arm64.nix {

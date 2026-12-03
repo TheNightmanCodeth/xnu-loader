@@ -206,9 +206,43 @@ static VOID uart_msm_putc(CHAR8 c) {
   uart_wr(MSM_UART_TF, (UINT32)(UINT8)c);
 }
 
+/* qualcomm GENI serial engine left running as the debug uart (U-Boot or ABL set its clock, pins and
+ * baud): one byte per START_TX command, the same sequence as xnu's pe_serial.c GENI driver */
+#define GENI_UART_TX_TRANS_LEN            0x270
+#define GENI_M_CMD0                       0x600
+#define GENI_M_CMD0_OPCODE_UART_START_TX  (1U << 27)
+#define GENI_M_IRQ_STATUS                 0x610
+#define GENI_M_IRQ_CLEAR                  0x618
+#define GENI_M_IRQ_CMD_DONE               (1U << 0)
+#define GENI_M_IRQ_TX_FIFO_WATERMARK      (1U << 30)
+#define GENI_TX_FIFO                      0x700
+#define GENI_TX_FIFO_WATERMARK            0x80c
+
+static VOID uart_geni_wait(UINT32 bit) {
+  for (UINT32 spins = 0; spins < 100000u; ++spins) {
+    if (uart_rd(GENI_M_IRQ_STATUS) & bit)
+      return;
+  }
+}
+
+static VOID uart_geni_putc(CHAR8 c) {
+  uart_wr(GENI_TX_FIFO_WATERMARK, 2);
+  uart_wr(GENI_UART_TX_TRANS_LEN, 1);
+  uart_wr(GENI_M_CMD0, GENI_M_CMD0_OPCODE_UART_START_TX);
+  uart_geni_wait(GENI_M_IRQ_TX_FIFO_WATERMARK);
+  uart_wr(GENI_TX_FIFO, (UINT32)(UINT8)c);
+  uart_wr(GENI_M_IRQ_CLEAR, GENI_M_IRQ_TX_FIFO_WATERMARK);
+  uart_geni_wait(GENI_M_IRQ_CMD_DONE);
+  uart_wr(GENI_M_IRQ_CLEAR, GENI_M_IRQ_CMD_DONE);
+}
+
 static VOID serial_putc(CHAR8 c) {
   UINT32 spins = 0;
 
+  if (g_board.uart_kind == FDT_UART_GENI) {
+    uart_geni_putc(c);
+    return;
+  }
   if (g_board.uart_kind == FDT_UART_MSM) {
     uart_msm_putc(c);
     return;
